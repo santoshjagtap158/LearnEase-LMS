@@ -20,6 +20,7 @@ import StudentAssignments from './pages/student/Assignments';
 import StudentQuizzes from './pages/student/Quizzes';
 import MyProgress from './pages/student/MyProgress';
 import Profile from './pages/student/Profile';
+import InstructorProfile from './pages/instructor/InstructorProfile';
 function App() {
   return (
     <BrowserRouter>
@@ -59,6 +60,7 @@ function App() {
 <Route path="/student/quizzes" element={<StudentQuizzes />} />
 <Route path="/student/progress" element={<MyProgress />} />
 <Route path="/student/profile" element={<Profile />} />
+          <Route path="/instructor/profile" element={<InstructorProfile />} />
             </Routes>
     </BrowserRouter>
   );

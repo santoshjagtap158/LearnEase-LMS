@@ -274,3 +274,60 @@ body {
     font-size: 16px;
   }
 }
+.student-profile-menu {
+    position: relative;
+}
+
+.student-avatar-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #263248;
+    font-size: 15px;
+}
+
+.student-avatar-button .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #7047eb;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: 55px;
+    right: 0;
+    width: 180px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    padding: 10px;
+    z-index: 100;
+}
+
+.profile-name {
+    padding: 10px;
+    font-weight: bold;
+    border-bottom: 1px solid #eee;
+}
+
+.profile-dropdown a {
+    display: block;
+    padding: 11px 10px;
+    color: #263248;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.profile-dropdown a:hover {
+    background: #f1edff;
+    color: #7047eb;
+}

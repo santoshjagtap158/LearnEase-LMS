@@ -1,78 +1,107 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import '../../App.css';
 import './BrowseCourses.css';
 
 function BrowseCourses() {
+
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState('All');
+    const [showProfile, setShowProfile] = useState(false);
 
-    const courses = [
-        {
-            id: 1,
-            title: 'Web Development',
-            category: 'Development',
-            instructor: 'Amit Sharma',
-            duration: '8 Weeks',
-            lessons: 24,
-            icon: '💻',
-            description: 'Learn HTML, CSS, JavaScript and build websites.'
-        },
-        {
-            id: 2,
-            title: 'Python Programming',
-            category: 'Programming',
-            instructor: 'Neha Verma',
-            duration: '6 Weeks',
-            lessons: 20,
-            icon: '🐍',
-            description: 'Learn Python programming from basic to advanced.'
-        },
-        {
-            id: 3,
-            title: 'Database Management',
-            category: 'Database',
-            instructor: 'Rahul Patel',
-            duration: '5 Weeks',
-            lessons: 18,
-            icon: '🗄️',
-            description: 'Understand SQL, database concepts and queries.'
-        },
-        {
-            id: 4,
-            title: 'React JS',
-            category: 'Development',
-            instructor: 'Priya Singh',
-            duration: '7 Weeks',
-            lessons: 22,
-            icon: '⚛️',
-            description: 'Build interactive user interfaces using React.'
-        },
-        {
-            id: 5,
-            title: 'Java Programming',
-            category: 'Programming',
-            instructor: 'Ankit Jain',
-            duration: '6 Weeks',
-            lessons: 20,
-            icon: '☕',
-            description: 'Understand Java concepts and object-oriented programming.'
-        },
-        {
-            id: 6,
-            title: 'Data Science',
-            category: 'Data Science',
-            instructor: 'Riya Gupta',
-            duration: '8 Weeks',
-            lessons: 25,
-            icon: '📊',
-            description: 'Explore data analysis and basic data science concepts.'
+    const [courses, setCourses] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    const [enrollingId, setEnrollingId] = useState(null);
+    const [enrolledCourses, setEnrolledCourses] = useState([]);
+
+    // FETCH COURSES FROM BACKEND
+    useEffect(() => {
+
+        const fetchCourses = async () => {
+            try {
+                const response = await fetch(
+                    'http://localhost:5000/api/courses'
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to fetch courses');
+                }
+
+                setCourses(data.courses || []);
+
+            } catch (err) {
+                console.error('Fetch Courses Error:', err);
+                setError('Unable to load courses. Please try again.');
+
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchCourses();
+
+    }, []);
+
+    // STUDENT ENROLLMENT
+    const handleEnroll = async (courseId) => {
+
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            alert('Please login first!');
+            return;
         }
-    ];
 
+        try {
+            setEnrollingId(courseId);
+
+            const response = await fetch(
+                'http://localhost:5000/api/enrollments',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ courseId })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Enrollment failed');
+            }
+
+            setEnrolledCourses((previous) => [
+                ...previous,
+                courseId
+            ]);
+
+            alert('Successfully enrolled in this course!');
+
+        } catch (err) {
+            console.error('Enrollment Error:', err);
+            alert(err.message);
+
+        } finally {
+            setEnrollingId(null);
+        }
+    };
+
+    // SEARCH AND CATEGORY FILTER
     const filteredCourses = courses.filter((course) => {
-        const matchesSearch = course.title.toLowerCase().includes(search.toLowerCase());
-        const matchesCategory = category === 'All' || course.category === category;
+
+        const matchesSearch = course.title
+            .toLowerCase()
+            .includes(search.toLowerCase());
+
+        const matchesCategory =
+            category === 'All' || course.category === category;
 
         return matchesSearch && matchesCategory;
     });
@@ -81,37 +110,71 @@ function BrowseCourses() {
         <div className="dashboard">
 
             <aside className="sidebar">
+
                 <h2 className="logo">LearnEase</h2>
                 <p className="menu-title">MENU</p>
 
                 <nav>
                     <Link to="/student">Dashboard</Link>
-                    <Link className="active" to="/student/browse-courses">Browse Courses</Link>
-                    <a href="#">My Courses</a>
-                    <a href="#">Assignments</a>
-                    <a href="#">Quizzes</a>
-                    <a href="#">My Progress</a>
-                    <a href="#">Profile</a>
+
+                    <Link
+                        className="active"
+                        to="/student/browse-courses"
+                    >
+                        Browse Courses
+                    </Link>
+
+                    <Link to="/student/my-courses">My Courses</Link>
+                    <Link to="/student/assignments">Assignments</Link>
+                    <Link to="/student/quizzes">Quizzes</Link>
+                    <Link to="/student/progress">My Progress</Link>
                 </nav>
 
                 <div className="sidebar-bottom">
                     <Link to="/">Logout</Link>
                 </div>
+
             </aside>
 
             <main className="main-content">
 
                 <header className="navbar">
                     <h3>Browse Courses</h3>
-                    <div className="profile">
-                        <span>Student</span>
-                        <div className="avatar">S</div>
+
+                    <div className="student-profile-menu">
+
+                        <button
+                            className="student-avatar-button"
+                            onClick={() => setShowProfile(!showProfile)}
+                        >
+                            <span>Student</span>
+                            <div className="avatar">S</div>
+                        </button>
+
+                        {showProfile && (
+                            <div className="profile-dropdown">
+
+                                <p className="profile-name">Student</p>
+
+                                <Link to="/student/profile">
+                                    My Profile
+                                </Link>
+
+                                <Link to="/">
+                                    Logout
+                                </Link>
+
+                            </div>
+                        )}
+
                     </div>
                 </header>
 
                 <section className="browse-welcome">
                     <h1>Explore Courses 📚</h1>
-                    <p>Discover new skills and continue your learning journey.</p>
+                    <p>
+                        Discover new skills and continue your learning journey.
+                    </p>
                 </section>
 
                 <section className="browse-controls">
@@ -131,6 +194,8 @@ function BrowseCourses() {
                         <option value="Development">Development</option>
                         <option value="Programming">Programming</option>
                         <option value="Database">Database</option>
+                        <option value="Design">Design</option>
+                        <option value="Business">Business</option>
                         <option value="Data Science">Data Science</option>
                     </select>
 
@@ -145,12 +210,29 @@ function BrowseCourses() {
 
                     <div className="browse-course-grid">
 
-                        {filteredCourses.length > 0 ? (
+                        {loading ? (
+
+                            <div className="no-courses">
+                                <h3>Loading courses...</h3>
+                            </div>
+
+                        ) : error ? (
+
+                            <div className="no-courses">
+                                <h3>{error}</h3>
+                            </div>
+
+                        ) : filteredCourses.length > 0 ? (
+
                             filteredCourses.map((course) => (
-                                <div className="browse-course-card" key={course.id}>
+
+                                <div
+                                    className="browse-course-card"
+                                    key={course._id}
+                                >
 
                                     <div className="browse-course-icon">
-                                        {course.icon}
+                                        📚
                                     </div>
 
                                     <span className="course-category">
@@ -162,25 +244,40 @@ function BrowseCourses() {
                                     <p>{course.description}</p>
 
                                     <div className="course-details">
-                                        <span>👨‍🏫 {course.instructor}</span>
-                                        <span>📖 {course.lessons} Lessons</span>
+                                        <span>👨‍🏫 Instructor</span>
                                         <span>⏱️ {course.duration}</span>
+                                        <span>📊 {course.level}</span>
                                     </div>
 
                                     <button
                                         className="enroll-button"
-                                        onClick={() => alert('Enrollment feature will be connected with backend later.')}
+                                        disabled={
+                                            enrollingId === course._id ||
+                                            enrolledCourses.includes(course._id)
+                                        }
+                                        onClick={() => handleEnroll(course._id)}
                                     >
-                                        Enroll Now
+                                        {enrollingId === course._id
+                                            ? 'Enrolling...'
+                                            : enrolledCourses.includes(course._id)
+                                                ? 'Enrolled ✓'
+                                                : 'Enroll Now'}
                                     </button>
 
                                 </div>
+
                             ))
+
                         ) : (
+
                             <div className="no-courses">
                                 <h3>No courses found</h3>
-                                <p>Try searching with another course name or category.</p>
+                                <p>
+                                    No courses are available right now.
+                                    Please check again later.
+                                </p>
                             </div>
+
                         )}
 
                     </div>
@@ -188,6 +285,7 @@ function BrowseCourses() {
                 </section>
 
             </main>
+
         </div>
     );
 }

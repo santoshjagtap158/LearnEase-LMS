@@ -34,21 +34,25 @@ function ManageStudents() {
 
                 <p className="admin-sidebar-heading">MAIN MENU</p>
 
-                <nav>
-                    <Link to="/admin">🏠 Dashboard</Link>
+              
+<nav>
+    <Link to="/admin">
+        🏠 Dashboard
+    </Link>
 
-                    <Link to="/admin/students">
-                        👨‍🎓 Manage Students
-                    </Link>
+    <Link className="active" to="/admin/students">
+        👨‍🎓 Manage Students
+    </Link>
 
-                    <Link to="/admin/instructors">
-                        👨‍🏫 Manage Instructors
-                    </Link>
+    <Link to="/admin/instructors">
+        👨‍🏫 Manage Instructors
+    </Link>
 
-                    <Link to="/admin/courses">
-                        📚 Manage Courses
-                    </Link>
-                </nav>
+    <Link to="/admin/courses">
+        📚 Manage Courses
+    </Link>
+</nav>
+
 
                 <div className="admin-sidebar-bottom">
                     <Link to="/">🚪 Logout</Link>

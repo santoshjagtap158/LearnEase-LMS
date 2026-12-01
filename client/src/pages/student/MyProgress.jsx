@@ -1,8 +1,11 @@
-import React from 'react';
+
+import React, { useState } from 'react';
 import './MyProgress.css';
 import { Link } from 'react-router-dom';
 
 function MyProgress() {
+
+    const [showProfile, setShowProfile] = useState(false);
 
     const courses = [
         {
@@ -34,6 +37,7 @@ function MyProgress() {
     return (
         <div className="dashboard">
 
+            {/* Sidebar */}
             <aside className="sidebar">
                 <h2>LearnEase</h2>
 
@@ -43,17 +47,47 @@ function MyProgress() {
                     <Link to="/student/my-courses">My Courses</Link>
                     <Link to="/student/assignments">Assignments</Link>
                     <Link to="/student/quizzes">Quizzes</Link>
-                    <Link to="/student/progress" className="active">My Progress</Link>
-                    <Link to="/">Logout</Link>
+                    <Link to="/student/progress" className="active">
+                        My Progress
+                    </Link>
                 </nav>
             </aside>
 
+            {/* Main Content */}
             <main className="main-content">
 
-                <div className="navbar">
+                {/* Navbar */}
+                <header className="navbar">
                     <h2>My Learning Progress</h2>
-                </div>
 
+                    <div className="student-profile-menu">
+
+                        <button
+                            className="student-avatar-button"
+                            onClick={() => setShowProfile(!showProfile)}
+                        >
+                            <span>Student</span>
+                            <div className="avatar">S</div>
+                        </button>
+
+                        {showProfile && (
+                            <div className="profile-dropdown">
+                                <p className="profile-name">Student</p>
+
+                                <Link to="/student/profile">
+                                    My Profile
+                                </Link>
+
+                                <Link to="/">
+                                    Logout
+                                </Link>
+                            </div>
+                        )}
+
+                    </div>
+                </header>
+
+                {/* Progress Summary */}
                 <section className="progress-summary">
 
                     <div className="progress-summary-card">
@@ -78,27 +112,35 @@ function MyProgress() {
 
                 </section>
 
+                {/* Course-wise Progress */}
                 <section className="course-progress-section">
 
                     <h2>Course-wise Progress</h2>
 
                     {courses.map((course) => (
 
-                        <div className="course-progress-card" key={course.id}>
+                        <div
+                            className="course-progress-card"
+                            key={course.id}
+                        >
 
                             <div className="course-progress-info">
+
                                 <div>
                                     <h3>{course.title}</h3>
                                     <p>Instructor: {course.instructor}</p>
                                 </div>
 
                                 <strong>{course.progress}%</strong>
+
                             </div>
 
                             <div className="progress-bar">
                                 <div
                                     className="progress-fill"
-                                    style={{ width: `${course.progress}%` }}
+                                    style={{
+                                        width: `${course.progress}%`
+                                    }}
                                 ></div>
                             </div>
 

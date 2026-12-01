@@ -4,7 +4,7 @@ import '../../App.css';
 import './Quizzes.css';
 
 function Quizzes() {
-
+const [showProfile, setShowProfile] = useState(false);
     const quizzes = [
         {
             id: 1,
@@ -96,16 +96,14 @@ function Quizzes() {
                 <h2 className="logo">LearnEase</h2>
                 <p className="menu-title">MENU</p>
 
-                <nav>
-                    <Link to="/student">Dashboard</Link>
-                    <Link to="/student/browse-courses">Browse Courses</Link>
-                    <Link to="/student/my-courses">My Courses</Link>
-                    <Link to="/student/assignments">Assignments</Link>
-                    <Link className="active" to="/student/quizzes">Quizzes</Link>
-                    <a href="#">My Progress</a>
-                    <a href="#">Profile</a>
-                </nav>
-
+              <nav>
+    <Link to="/student">Dashboard</Link>
+    <Link to="/student/browse-courses">Browse Courses</Link>
+    <Link to="/student/my-courses">My Courses</Link>
+    <Link to="/student/assignments">Assignments</Link>
+    <Link className="active" to="/student/quizzes">Quizzes</Link>
+    <Link to="/student/progress">My Progress</Link>
+</nav>
                 <div className="sidebar-bottom">
                     <Link to="/">Logout</Link>
                 </div>
@@ -114,13 +112,26 @@ function Quizzes() {
             <main className="main-content">
 
                 <header className="navbar">
-                    <h3>My Quizzes</h3>
+    <h3>My Quizzes</h3>
 
-                    <div className="profile">
-                        <span>Student</span>
-                        <div className="avatar">S</div>
-                    </div>
-                </header>
+    <div className="student-profile-menu">
+        <button
+            className="student-avatar-button"
+            onClick={() => setShowProfile(!showProfile)}
+        >
+            <span>Student</span>
+            <div className="avatar">S</div>
+        </button>
+
+        {showProfile && (
+            <div className="profile-dropdown">
+                <p className="profile-name">Student</p>
+                <Link to="/student/profile">My Profile</Link>
+                <Link to="/">Logout</Link>
+            </div>
+        )}
+    </div>
+</header>
 
                 <section className="quiz-welcome">
                     <h1>Test Your Knowledge 📝</h1>

@@ -1,3 +1,4 @@
+
 /* ===== MAIN LAYOUT ===== */
 
 .instructor-dashboard {
@@ -261,21 +262,8 @@
     font-size: 13px;
 }
 
-.create-course-btn {
-    background: #6558e8;
-    color: white;
-    border: none;
-    padding: 12px 18px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-}
+/* ===== CREATE COURSE LINK ===== */
 
-.create-course-btn:hover {
-    background: #5043cf;
-}
-
-/* ===== COURSE CARDS ===== */
 
 .course-grid {
     display: grid;
@@ -357,7 +345,10 @@
     border-radius: 10px;
 }
 
+/* ===== MANAGE COURSE LINK ===== */
+
 .manage-course-btn {
+    display: block;
     width: 100%;
     margin-top: 20px;
     padding: 11px;
@@ -367,10 +358,16 @@
     border-radius: 7px;
     font-weight: 600;
     cursor: pointer;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: 0.3s;
 }
 
 .manage-course-btn:hover {
     background: #e5e1ff;
+    color: #5043cf;
 }
 
 /* ===== RESPONSIVE DESIGN ===== */

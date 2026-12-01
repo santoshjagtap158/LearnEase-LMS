@@ -17,16 +17,15 @@ function Profile() {
             <aside className="sidebar">
                 <h2>LearnEase</h2>
 
-                <nav>
-                    <Link to="/student">Dashboard</Link>
-                    <Link to="/student/browse-courses">Browse Courses</Link>
-                    <Link to="/student/my-courses">My Courses</Link>
-                    <Link to="/student/assignments">Assignments</Link>
-                    <Link to="/student/quizzes">Quizzes</Link>
-                    <Link to="/student/progress">My Progress</Link>
-                    <Link to="/student/profile" className="active">My Profile</Link>
-                    <Link to="/">Logout</Link>
-                </nav>
+               <nav>
+    <Link to="/student">Dashboard</Link>
+    <Link to="/student/browse-courses">Browse Courses</Link>
+    <Link to="/student/my-courses">My Courses</Link>
+    <Link to="/student/assignments">Assignments</Link>
+    <Link to="/student/quizzes">Quizzes</Link>
+    <Link to="/student/progress">My Progress</Link>
+    <Link className="active" to="/student/profile">Profile</Link>
+</nav>
             </aside>
 
             <main className="main-content">

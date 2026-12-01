@@ -291,3 +291,22 @@
         width: 100%;
     }
 }
+.empty-courses {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    padding: 40px 20px;
+}
+
+.empty-courses h3,
+.empty-courses p {
+    margin: 0;
+}
+
+.empty-courses .add-course-btn {
+    display: inline-block;
+    margin-top: 10px;
+}

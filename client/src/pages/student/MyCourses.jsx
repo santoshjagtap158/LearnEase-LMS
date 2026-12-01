@@ -1,95 +1,162 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import '../../App.css';
 import './MyCourses.css';
 
 function MyCourses() {
 
-    const courses = [
-        {
-            id: 1,
-            title: 'Web Development',
-            instructor: 'Amit Sharma',
-            lessons: 24,
-            completed: 17,
-            progress: 70,
-            status: 'In Progress',
-            icon: '💻'
-        },
-        {
-            id: 2,
-            title: 'Python Programming',
-            instructor: 'Neha Verma',
-            lessons: 20,
-            completed: 9,
-            progress: 45,
-            status: 'In Progress',
-            icon: '🐍'
-        },
-        {
-            id: 3,
-            title: 'Database Management',
-            instructor: 'Rahul Patel',
-            lessons: 18,
-            completed: 18,
-            progress: 100,
-            status: 'Completed',
-            icon: '🗄️'
-        }
-    ];
+    const [showProfile, setShowProfile] = useState(false);
+    const [courses, setCourses] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    // FETCH STUDENT ENROLLED COURSES
+    useEffect(() => {
+
+        const fetchMyCourses = async () => {
+
+            try {
+                const token = localStorage.getItem('token');
+
+                if (!token) {
+                    throw new Error('Please login first.');
+                }
+
+                const response = await fetch(
+                    'http://localhost:5000/api/enrollments/my-courses',
+                    {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || 'Failed to fetch courses'
+                    );
+                }
+
+                const enrolledCourses = (data.enrollments || [])
+                    .filter(item => item.course)
+                    .map(item => ({
+                        ...item.course,
+                        enrollmentStatus: item.status
+                    }));
+
+                setCourses(enrolledCourses);
+
+            } catch (err) {
+                console.error('My Courses Error:', err);
+                setError(err.message);
+
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchMyCourses();
+
+    }, []);
+
+    // COURSE SUMMARY
+    const totalEnrolled = courses.length;
+
+    const completedCourses = courses.filter(
+        course => course.enrollmentStatus === 'Completed'
+    ).length;
+
+    const inProgressCourses = totalEnrolled - completedCourses;
 
     return (
         <div className="dashboard">
 
             <aside className="sidebar">
+
                 <h2 className="logo">LearnEase</h2>
                 <p className="menu-title">MENU</p>
 
                 <nav>
-                    <Link to="/student">Dashboard</Link>
-                    <Link to="/student/browse-courses">Browse Courses</Link>
-                    <Link className="active" to="/student/my-courses">My Courses</Link>
-                    <a href="#">Assignments</a>
-                    <a href="#">Quizzes</a>
-                    <a href="#">My Progress</a>
-                    <a href="#">Profile</a>
+                    <a href="/student">Dashboard</a>
+                    <a href="/student/browse-courses">Browse Courses</a>
+                    <a className="active" href="/student/my-courses">
+                        My Courses
+                    </a>
+                    <a href="/student/assignments">Assignments</a>
+                    <a href="/student/quizzes">Quizzes</a>
+                    <a href="/student/progress">My Progress</a>
                 </nav>
 
                 <div className="sidebar-bottom">
                     <Link to="/">Logout</Link>
                 </div>
+
             </aside>
 
             <main className="main-content">
 
                 <header className="navbar">
+
                     <h3>My Courses</h3>
-                    <div className="profile">
-                        <span>Student</span>
-                        <div className="avatar">S</div>
+
+                    <div className="student-profile-menu">
+
+                        <button
+                            className="student-avatar-button"
+                            onClick={() => setShowProfile(!showProfile)}
+                        >
+                            <span>Student</span>
+                            <div className="avatar">S</div>
+                        </button>
+
+                        {showProfile && (
+                            <div className="profile-dropdown">
+
+                                <p className="profile-name">Student</p>
+
+                                <Link to="/student/profile">
+                                    My Profile
+                                </Link>
+
+                                <Link to="/">
+                                    Logout
+                                </Link>
+
+                            </div>
+                        )}
+
                     </div>
+
                 </header>
 
                 <section className="my-courses-welcome">
+
                     <h1>My Learning 📚</h1>
-                    <p>Track your enrolled courses and continue learning.</p>
+
+                    <p>
+                        Track your enrolled courses and continue learning.
+                    </p>
+
                 </section>
 
                 <section className="my-courses-summary">
 
                     <div className="my-summary-card">
                         <h3>Total Enrolled</h3>
-                        <h2>03</h2>
+                        <h2>{totalEnrolled}</h2>
                     </div>
 
                     <div className="my-summary-card">
                         <h3>In Progress</h3>
-                        <h2>02</h2>
+                        <h2>{inProgressCourses}</h2>
                     </div>
 
                     <div className="my-summary-card">
                         <h3>Completed</h3>
-                        <h2>01</h2>
+                        <h2>{completedCourses}</h2>
                     </div>
 
                 </section>
@@ -100,67 +167,109 @@ function MyCourses() {
 
                     <div className="my-courses-grid">
 
-                        {courses.map((course) => (
+                        {loading ? (
 
-                            <div className="my-course-card" key={course.id}>
+                            <div className="no-courses">
+                                <h3>Loading your courses...</h3>
+                            </div>
 
-                                <div className="my-course-icon">
-                                    {course.icon}
+                        ) : error ? (
+
+                            <div className="no-courses">
+                                <h3>{error}</h3>
+                            </div>
+
+                        ) : courses.length > 0 ? (
+
+                            courses.map((course) => (
+
+                                <div
+                                    className="my-course-card"
+                                    key={course._id}
+                                >
+
+                                    <div className="my-course-icon">
+                                        📚
+                                    </div>
+
+                                    <span className={
+                                        course.enrollmentStatus === 'Completed'
+                                            ? 'my-status completed'
+                                            : 'my-status progress'
+                                    }>
+                                        {course.enrollmentStatus === 'Completed'
+                                            ? 'Completed'
+                                            : 'In Progress'}
+                                    </span>
+
+                                    <h3>{course.title}</h3>
+
+                                    <p className="my-instructor">
+                                        Instructor: LearnEase Instructor
+                                    </p>
+
+                                    <div className="my-course-info">
+                                        <span>Category</span>
+                                        <strong>{course.category}</strong>
+                                    </div>
+
+                                    <div className="my-course-info">
+                                        <span>Duration</span>
+                                        <strong>{course.duration}</strong>
+                                    </div>
+
+                                    <div className="my-course-info">
+                                        <span>Level</span>
+                                        <strong>{course.level}</strong>
+                                    </div>
+
+                                    <div className="my-progress-heading">
+                                        <span>Course Progress</span>
+                                        <strong>0%</strong>
+                                    </div>
+
+                                    <div className="my-progress-bar">
+                                        <div style={{ width: '0%' }}></div>
+                                    </div>
+
+                                    <button
+                                        className="my-continue-button"
+                                        onClick={() => alert(
+                                            'Course lessons will be connected later.'
+                                        )}
+                                    >
+                                        Continue Learning
+                                    </button>
+
                                 </div>
 
-                                <span className={
-                                    course.status === 'Completed'
-                                        ? 'my-status completed'
-                                        : 'my-status progress'
-                                }>
-                                    {course.status}
-                                </span>
+                            ))
 
-                                <h3>{course.title}</h3>
+                        ) : (
 
-                                <p className="my-instructor">
-                                    Instructor: {course.instructor}
+                            <div className="no-courses">
+
+                                <h3>No enrolled courses yet 📚</h3>
+
+                                <p>
+                                    Browse available courses and enroll
+                                    to start learning.
                                 </p>
 
-                                <div className="my-course-info">
-                                    <span>Total Lessons</span>
-                                    <strong>{course.lessons}</strong>
-                                </div>
-
-                                <div className="my-course-info">
-                                    <span>Completed Lessons</span>
-                                    <strong>{course.completed}</strong>
-                                </div>
-
-                                <div className="my-progress-heading">
-                                    <span>Course Progress</span>
-                                    <strong>{course.progress}%</strong>
-                                </div>
-
-                                <div className="my-progress-bar">
-                                    <div style={{
-                                        width: `${course.progress}%`
-                                    }}></div>
-                                </div>
-
-                                <button
-                                    className="my-continue-button"
-                                    onClick={() => alert('Course lessons will be connected later.')}
-                                >
-                                    {course.status === 'Completed'
-                                        ? 'Review Course'
-                                        : 'Continue Learning'}
-                                </button>
+                                <Link to="/student/browse-courses">
+                                    Browse Courses
+                                </Link>
 
                             </div>
 
-                        ))}
+                        )}
 
                     </div>
 
                 </section>
 
             </main>
+
         </div>
     );
 }

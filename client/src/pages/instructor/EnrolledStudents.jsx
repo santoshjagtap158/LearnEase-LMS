@@ -1,161 +1,219 @@
-import React, { useState } from 'react';
+
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import '../../App.css';
 import './EnrolledStudents.css';
+import './InstructorDashboard.css';
 
 function EnrolledStudents() {
 
-    const [students, setStudents] = useState([
-        {
-            id: 1,
-            name: 'Rahul Sharma',
-            email: 'rahul@example.com',
-            course: 'Web Development',
-            date: '2026-11-10',
-            status: 'Active'
-        },
-        {
-            id: 2,
-            name: 'Priya Verma',
-            email: 'priya@example.com',
-            course: 'Python Programming',
-            date: '2026-11-12',
-            status: 'Active'
-        },
-        {
-            id: 3,
-            name: 'Aman Patel',
-            email: 'aman@example.com',
-            course: 'Database Management',
-            date: '2026-11-15',
-            status: 'Active'
-        },
-        {
-            id: 4,
-            name: 'Neha Singh',
-            email: 'neha@example.com',
-            course: 'Web Development',
-            date: '2026-11-18',
-            status: 'Active'
-        }
-    ]);
+    const [students, setStudents] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
-    const handleRemove = (id) => {
-        if (window.confirm('Remove this student from the list?')) {
-            setStudents(
-                students.filter(student => student.id !== id)
-            );
-        }
-    };
+    useEffect(() => {
+
+        const fetchStudents = async () => {
+            try {
+                const token = localStorage.getItem('token');
+
+                const response = await fetch(
+                    'http://localhost:5000/api/enrollments/instructor/students',
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to fetch students');
+                }
+
+                const formattedStudents = data.enrollments.map(item => ({
+                    id: item._id,
+                    name: item.student?.name || 'Unknown Student',
+                    email: item.student?.email || 'N/A',
+                    course: item.course?.title || 'Unknown Course',
+                    date: item.enrolledAt
+                        ? new Date(item.enrolledAt).toLocaleDateString('en-IN')
+                        : 'N/A',
+                    status: item.status || 'Active'
+                }));
+
+                setStudents(formattedStudents);
+
+            } catch (error) {
+                console.log('Fetch Students Error:', error.message);
+                setError(error.message);
+
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchStudents();
+
+    }, []);
+
+    const totalCourses = [
+        ...new Set(students.map(student => student.course))
+    ].length;
 
     return (
-        <div className="enrolled-page">
+        <div className="instructor-dashboard">
 
-            <div className="enrolled-header">
-                <div>
-                    <h1>Enrolled Students</h1>
-                    <p>View and manage students enrolled in your courses.</p>
-                </div>
-            </div>
+            {/* SIDEBAR */}
+            <aside className="instructor-sidebar">
 
-            <div className="enrolled-stats">
+                <h2>LearnEase</h2>
 
-                <div className="enrolled-stat-card">
-                    <div className="enrolled-stat-icon purple">👨‍🎓</div>
-                    <div>
-                        <p>Total Students</p>
-                        <h2>{students.length}</h2>
-                    </div>
-                </div>
+                <nav>
+                    <Link to="/instructor">🏠 Dashboard</Link>
+                    <Link to="/instructor/my-courses">📚 My Courses</Link>
+                    <Link to="/instructor/create-course">➕ Create Course</Link>
+                    <Link to="/instructor/lessons">📖 Lessons & Materials</Link>
+                    <Link to="/instructor/assignments">📝 Assignments</Link>
+                    <Link to="/instructor/quizzes">📊 Quizzes</Link>
 
-                <div className="enrolled-stat-card">
-                    <div className="enrolled-stat-icon green">📚</div>
-                    <div>
-                        <p>Active Enrollments</p>
-                        <h2>{students.filter(s => s.status === 'Active').length}</h2>
-                    </div>
-                </div>
+                    <Link className="active" to="/instructor/students">
+                        👨‍🎓 Enrolled Students
+                    </Link>
+                </nav>
 
-                <div className="enrolled-stat-card">
-                    <div className="enrolled-stat-icon blue">📖</div>
-                    <div>
-                        <p>Available Courses</p>
-                        <h2>03</h2>
-                    </div>
-                </div>
+            </aside>
 
-            </div>
+            {/* MAIN CONTENT */}
+            <main className="instructor-main">
 
-            <div className="enrolled-list-card">
+                <div className="enrolled-page">
 
-                <div className="enrolled-list-heading">
-                    <div>
-                        <h2>Student List</h2>
-                        <p>All students enrolled in your courses.</p>
+                    <div className="enrolled-header">
+                        <div>
+                            <h1>Enrolled Students</h1>
+                            <p>View and manage students enrolled in your courses.</p>
+                        </div>
                     </div>
 
-                    <span>{students.length} Students</span>
+                    {/* STATS */}
+                    <div className="enrolled-stats">
+
+                        <div className="enrolled-stat-card">
+                            <div className="enrolled-stat-icon purple">👨‍🎓</div>
+                            <div>
+                                <p>Total Students</p>
+                                <h2>{students.length}</h2>
+                            </div>
+                        </div>
+
+                        <div className="enrolled-stat-card">
+                            <div className="enrolled-stat-icon green">📚</div>
+                            <div>
+                                <p>Active Enrollments</p>
+                                <h2>
+                                    {students.filter(s => s.status === 'Active').length}
+                                </h2>
+                            </div>
+                        </div>
+
+                        <div className="enrolled-stat-card">
+                            <div className="enrolled-stat-icon blue">📖</div>
+                            <div>
+                                <p>Available Courses</p>
+                                <h2>{totalCourses}</h2>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    {/* STUDENT LIST */}
+                    <div className="enrolled-list-card">
+
+                        <div className="enrolled-list-heading">
+                            <div>
+                                <h2>Student List</h2>
+                                <p>All students enrolled in your courses.</p>
+                            </div>
+
+                            <span>{students.length} Students</span>
+                        </div>
+
+                        <div className="enrolled-table-wrapper">
+
+                            {loading ? (
+
+                                <p className="no-students">
+                                    Loading students...
+                                </p>
+
+                            ) : error ? (
+
+                                <p className="no-students">
+                                    {error}
+                                </p>
+
+                            ) : students.length === 0 ? (
+
+                                <p className="no-students">
+                                    No students enrolled yet.
+                                </p>
+
+                            ) : (
+
+                                <table className="enrolled-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Email</th>
+                                            <th>Course</th>
+                                            <th>Enrolled Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {students.map((student) => (
+
+                                            <tr key={student.id}>
+
+                                                <td>
+                                                    <div className="student-name-cell">
+                                                        <div className="student-avatar">
+                                                            {student.name.charAt(0)}
+                                                        </div>
+
+                                                        <strong>{student.name}</strong>
+                                                    </div>
+                                                </td>
+
+                                                <td>{student.email}</td>
+                                                <td>{student.course}</td>
+                                                <td>{student.date}</td>
+
+                                                <td>
+                                                    <span className="student-status">
+                                                        {student.status}
+                                                    </span>
+                                                </td>
+
+                                            </tr>
+
+                                        ))}
+                                    </tbody>
+
+                                </table>
+
+                            )}
+
+                        </div>
+                    </div>
+
                 </div>
 
-                <div className="enrolled-table-wrapper">
-
-                    <table className="enrolled-table">
-
-                        <thead>
-                            <tr>
-                                <th>Student</th>
-                                <th>Email</th>
-                                <th>Course</th>
-                                <th>Enrolled Date</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {students.map((student) => (
-                                <tr key={student.id}>
-
-                                    <td>
-                                        <div className="student-name-cell">
-                                            <div className="student-avatar">
-                                                {student.name.charAt(0)}
-                                            </div>
-                                            <strong>{student.name}</strong>
-                                        </div>
-                                    </td>
-
-                                    <td>{student.email}</td>
-                                    <td>{student.course}</td>
-                                    <td>{student.date}</td>
-
-                                    <td>
-                                        <span className="student-status">
-                                            {student.status}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <button
-                                            className="remove-student-btn"
-                                            onClick={() => handleRemove(student.id)}
-                                        >
-                                            Remove
-                                        </button>
-                                    </td>
-
-                                </tr>
-                            ))}
-                        </tbody>
-
-                    </table>
-
-                    {students.length === 0 && (
-                        <p className="no-students">
-                            No students enrolled yet.
-                        </p>
-                    )}
-
-                </div>
-            </div>
+            </main>
 
         </div>
     );

@@ -1,6 +1,8 @@
+
 import React from 'react';
-import './AdminDashboard.css';
 import { Link } from 'react-router-dom';
+import './AdminDashboard.css';
+
 function AdminDashboard() {
 
     const stats = [
@@ -13,7 +15,9 @@ function AdminDashboard() {
     return (
         <div className="admin-dashboard">
 
+            {/* SIDEBAR */}
             <aside className="admin-sidebar">
+
                 <div className="admin-logo">
                     <span>LE</span>
                     LearnEase
@@ -21,30 +25,31 @@ function AdminDashboard() {
 
                 <p className="admin-sidebar-heading">MAIN MENU</p>
 
-              <nav>
-    <Link to="/admin">
-        🏠 Dashboard
-    </Link>
+                <nav>
+                    <Link className="active" to="/admin">
+                        🏠 Dashboard
+                    </Link>
 
-    <Link to="/admin/students">
-        👨‍🎓 Manage Students
-    </Link>
+                    <Link to="/admin/students">
+                        👨‍🎓 Manage Students
+                    </Link>
 
-    <Link to="/admin/instructors">
-        👨‍🏫 Manage Instructors
-    </Link>
+                    <Link to="/admin/instructors">
+                        👨‍🏫 Manage Instructors
+                    </Link>
 
-    <Link to="/admin/courses">
-        📚 Manage Courses
-    </Link>
-</nav>
+                    <Link to="/admin/courses">
+                        📚 Manage Courses
+                    </Link>
+                </nav>
 
                 <div className="admin-sidebar-bottom">
-                    <a>⚙️ Settings</a>
-                    <a>🚪 Logout</a>
+                    <Link to="/">🚪 Logout</Link>
                 </div>
+
             </aside>
 
+            {/* MAIN CONTENT */}
             <main className="admin-main">
 
                 <header className="admin-header">

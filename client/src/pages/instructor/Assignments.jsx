@@ -1,5 +1,9 @@
+
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import '../../App.css';
 import './Assignments.css';
+import './InstructorDashboard.css';
 
 function Assignments() {
 
@@ -73,137 +77,163 @@ function Assignments() {
     };
 
     return (
-        <div className="assignments-page">
+        <div className="instructor-dashboard">
 
-            <div className="assignments-header">
-                <h1>Assignments</h1>
-                <p>Create and manage assignments for your students.</p>
-            </div>
+            {/* SIDEBAR */}
+            <aside className="instructor-sidebar">
 
-            <div className="assignment-form-card">
-                <h2>➕ Create New Assignment</h2>
-                <p>Add assignment details and set a submission deadline.</p>
+                <h2>LearnEase</h2>
 
-                <form onSubmit={handleSubmit}>
+                <nav>
+                    <Link to="/instructor">🏠 Dashboard</Link>
+                    <Link to="/instructor/my-courses">📚 My Courses</Link>
+                    <Link to="/instructor/create-course">➕ Create Course</Link>
+                    <Link to="/instructor/lessons">📖 Lessons & Materials</Link>
+                    <Link className="active" to="/instructor/assignments">📝 Assignments</Link>
+                    <Link to="/instructor/quizzes">📊 Quizzes</Link>
+                    <Link to="/instructor/students">👨‍🎓 Enrolled Students</Link>
+                </nav>
 
-                    <div className="assignment-form-grid">
+                            </aside>
 
-                        <div className="assignment-field">
-                            <label>Assignment Title</label>
-                            <input
-                                type="text"
-                                name="title"
-                                placeholder="Enter assignment title"
-                                value={form.title}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
+            {/* MAIN CONTENT */}
+            <main className="instructor-main">
 
-                        <div className="assignment-field">
-                            <label>Select Course</label>
-                            <select
-                                name="course"
-                                value={form.course}
-                                onChange={handleChange}
-                                required
-                            >
-                                <option value="">Choose Course</option>
-                                <option value="Web Development">Web Development</option>
-                                <option value="Python Programming">Python Programming</option>
-                                <option value="Database Management">Database Management</option>
-                            </select>
-                        </div>
+                <div className="assignments-page">
 
-                        <div className="assignment-field">
-                            <label>Due Date</label>
-                            <input
-                                type="date"
-                                name="dueDate"
-                                value={form.dueDate}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-
+                    <div className="assignments-header">
+                        <h1>Assignments</h1>
+                        <p>Create and manage assignments for your students.</p>
                     </div>
 
-                    <div className="assignment-field">
-                        <label>Assignment Description</label>
-                        <textarea
-                            name="description"
-                            placeholder="Write assignment instructions..."
-                            value={form.description}
-                            onChange={handleChange}
-                            rows="4"
-                            required
-                        />
+                    <div className="assignment-form-card">
+                        <h2>➕ Create New Assignment</h2>
+                        <p>Add assignment details and set a submission deadline.</p>
+
+                        <form onSubmit={handleSubmit}>
+
+                            <div className="assignment-form-grid">
+
+                                <div className="assignment-field">
+                                    <label>Assignment Title</label>
+                                    <input
+                                        type="text"
+                                        name="title"
+                                        placeholder="Enter assignment title"
+                                        value={form.title}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </div>
+
+                                <div className="assignment-field">
+                                    <label>Select Course</label>
+                                    <select
+                                        name="course"
+                                        value={form.course}
+                                        onChange={handleChange}
+                                        required
+                                    >
+                                        <option value="">Choose Course</option>
+                                        <option value="Web Development">Web Development</option>
+                                        <option value="Python Programming">Python Programming</option>
+                                        <option value="Database Management">Database Management</option>
+                                    </select>
+                                </div>
+
+                                <div className="assignment-field">
+                                    <label>Due Date</label>
+                                    <input
+                                        type="date"
+                                        name="dueDate"
+                                        value={form.dueDate}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </div>
+
+                            </div>
+
+                            <div className="assignment-field">
+                                <label>Assignment Description</label>
+                                <textarea
+                                    name="description"
+                                    placeholder="Write assignment instructions..."
+                                    value={form.description}
+                                    onChange={handleChange}
+                                    rows="4"
+                                    required
+                                />
+                            </div>
+
+                            <button type="submit" className="create-assignment-btn">
+                                + Create Assignment
+                            </button>
+
+                        </form>
                     </div>
 
-                    <button type="submit" className="create-assignment-btn">
-                        + Create Assignment
-                    </button>
+                    <div className="assignment-list-card">
 
-                </form>
-            </div>
+                        <div className="assignment-list-heading">
+                            <div>
+                                <h2>All Assignments</h2>
+                                <p>View and manage your created assignments.</p>
+                            </div>
 
-            <div className="assignment-list-card">
+                            <span>{assignments.length} Assignments</span>
+                        </div>
 
-                <div className="assignment-list-heading">
-                    <div>
-                        <h2>All Assignments</h2>
-                        <p>View and manage your created assignments.</p>
+                        <div className="assignment-table-wrapper">
+                            <table className="assignment-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Assignment</th>
+                                        <th>Course</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {assignments.map((item) => (
+                                        <tr key={item.id}>
+                                            <td>{item.title}</td>
+                                            <td>{item.course}</td>
+                                            <td>{item.dueDate}</td>
+                                            <td>
+                                                <span className="assignment-status">
+                                                    {item.status}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    className="assignment-delete-btn"
+                                                    onClick={() => handleDelete(item.id)}
+                                                >
+                                                    Delete
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+
+                            </table>
+
+                            {assignments.length === 0 && (
+                                <p className="no-assignments">
+                                    No assignments created yet.
+                                </p>
+                            )}
+
+                        </div>
                     </div>
 
-                    <span>{assignments.length} Assignments</span>
                 </div>
 
-                <div className="assignment-table-wrapper">
-                    <table className="assignment-table">
-
-                        <thead>
-                            <tr>
-                                <th>Assignment</th>
-                                <th>Course</th>
-                                <th>Due Date</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {assignments.map((item) => (
-                                <tr key={item.id}>
-                                    <td>{item.title}</td>
-                                    <td>{item.course}</td>
-                                    <td>{item.dueDate}</td>
-                                    <td>
-                                        <span className="assignment-status">
-                                            {item.status}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <button
-                                            className="assignment-delete-btn"
-                                            onClick={() => handleDelete(item.id)}
-                                        >
-                                            Delete
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-
-                    </table>
-
-                    {assignments.length === 0 && (
-                        <p className="no-assignments">
-                            No assignments created yet.
-                        </p>
-                    )}
-
-                </div>
-            </div>
+            </main>
 
         </div>
     );

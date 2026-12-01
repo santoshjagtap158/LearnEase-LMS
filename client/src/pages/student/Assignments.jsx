@@ -4,7 +4,7 @@ import '../../App.css';
 import './Assignments.css';
 
 function Assignments() {
-
+const [showProfile, setShowProfile] = useState(false);
     const [assignments, setAssignments] = useState([
         {
             id: 1,
@@ -49,15 +49,14 @@ function Assignments() {
                 <h2 className="logo">LearnEase</h2>
                 <p className="menu-title">MENU</p>
 
-                <nav>
-                    <Link to="/student">Dashboard</Link>
-                    <Link to="/student/browse-courses">Browse Courses</Link>
-                    <Link to="/student/my-courses">My Courses</Link>
-                    <Link className="active" to="/student/assignments">Assignments</Link>
-                    <a href="#">Quizzes</a>
-                    <a href="#">My Progress</a>
-                    <a href="#">Profile</a>
-                </nav>
+             <nav>
+    <Link to="/student">Dashboard</Link>
+    <Link to="/student/browse-courses">Browse Courses</Link>
+    <Link to="/student/my-courses">My Courses</Link>
+    <Link className="active" to="/student/assignments">Assignments</Link>
+    <Link to="/student/quizzes">Quizzes</Link>
+    <Link to="/student/progress">My Progress</Link>
+</nav>
 
                 <div className="sidebar-bottom">
                     <Link to="/">Logout</Link>
@@ -66,14 +65,27 @@ function Assignments() {
 
             <main className="main-content">
 
-                <header className="navbar">
-                    <h3>My Assignments</h3>
+              <header className="navbar">
+    <h3>My Assignments</h3>
 
-                    <div className="profile">
-                        <span>Student</span>
-                        <div className="avatar">S</div>
-                    </div>
-                </header>
+    <div className="student-profile-menu">
+        <button
+            className="student-avatar-button"
+            onClick={() => setShowProfile(!showProfile)}
+        >
+            <span>Student</span>
+            <div className="avatar">S</div>
+        </button>
+
+        {showProfile && (
+            <div className="profile-dropdown">
+                <p className="profile-name">Student</p>
+                <Link to="/student/profile">My Profile</Link>
+                <Link to="/">Logout</Link>
+            </div>
+        )}
+    </div>
+</header>
 
                 <section className="assignment-welcome">
                     <h1>My Assignments 📝</h1>

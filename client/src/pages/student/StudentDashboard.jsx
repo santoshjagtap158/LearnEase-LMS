@@ -4,7 +4,7 @@ import '../../App.css';
 
 function StudentDashboard() {
     const [apiMessage, setApiMessage] = useState('Connecting...');
-
+const [showProfile, setShowProfile] = useState(false);
     useEffect(() => {
         fetch('http://localhost:5000/api/health')
             .then((response) => response.json())
@@ -20,30 +20,45 @@ function StudentDashboard() {
                 <p className="menu-title">MENU</p>
 
                 <nav>
-                    <Link className="active" to="/student">Dashboard</Link>
-                    <Link to="/student/browse-courses">Browse Courses</Link>
-                    <Link to="/student/my-courses">My Courses</Link>
-                    <Link to="/student/assignments">Assignments</Link>
-                    <Link to="/student/quizzes">Quizzes</Link>
-                    <Link to="/student/progress">My Progress</Link>
-                    <Link to="/student/profile">Profile</Link>
-                </nav>
-
-                <div className="sidebar-bottom">
-                    <Link to="/">Logout</Link>
-                </div>
+    <Link className="active" to="/student">Dashboard</Link>
+    <Link to="/student/browse-courses">Browse Courses</Link>
+    <Link to="/student/my-courses">My Courses</Link>
+    <Link to="/student/assignments">Assignments</Link>
+    <Link to="/student/quizzes">Quizzes</Link>
+    <Link to="/student/progress">My Progress</Link>
+</nav>
+               
             </aside>
 
             <main className="main-content">
 
                 <header className="navbar">
-                    <h3>Student Dashboard</h3>
-                    <div className="profile">
-                        <span>Student</span>
-                        <div className="avatar">S</div>
-                    </div>
-                </header>
+    <h3>Student Dashboard</h3>
 
+    <div className="student-profile-menu">
+        <button
+            className="student-avatar-button"
+            onClick={() => setShowProfile(!showProfile)}
+        >
+            <span>Student</span>
+            <div className="avatar">S</div>
+        </button>
+
+        {showProfile && (
+            <div className="profile-dropdown">
+                <p className="profile-name">Student</p>
+
+                <Link to="/student/profile">
+                    My Profile
+                </Link>
+
+                <Link to="/">
+                    Logout
+                </Link>
+            </div>
+        )}
+    </div>
+</header>
                 <section className="welcome">
                     <h1>Welcome Back, Student! 👋</h1>
                     <p>Continue your learning journey with LearnEase.</p>

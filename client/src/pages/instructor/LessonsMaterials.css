@@ -296,3 +296,39 @@
     }
 
 }
+/* Edit Lesson Button */
+.lesson-edit-btn {
+    background: #7654c8;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.lesson-edit-btn:hover {
+    background: #6240b2;
+}
+
+/* Cancel Edit Button */
+.lesson-cancel-btn {
+    background: #eeeaf6;
+    color: #625b78;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-left: 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.lesson-cancel-btn:hover {
+    background: #ded7ed;
+}
+
+.lesson-cancel-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

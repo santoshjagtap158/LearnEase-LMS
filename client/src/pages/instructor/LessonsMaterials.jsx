@@ -8,6 +8,7 @@ function LessonsMaterials() {
 
     const [lessons, setLessons] = useState([]);
     const [courses, setCourses] = useState([]);
+    const [editingLessonId, setEditingLessonId] = useState(null);
 
     const [form, setForm] = useState({
         title: '',
@@ -32,6 +33,8 @@ function LessonsMaterials() {
             videoUrl: '',
             materialsUrl: ''
         });
+
+        setEditingLessonId(null);
     };
 
     // Fetch Instructor Courses
@@ -96,7 +99,7 @@ function LessonsMaterials() {
         fetchLessons();
     }, []);
 
-    // Handle Form Change - FIXED
+    // Handle Form Change
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -106,7 +109,28 @@ function LessonsMaterials() {
         }));
     };
 
-    // Add Lesson
+    // Edit Lesson
+    const handleEdit = (lesson) => {
+        setEditingLessonId(lesson._id);
+
+        setForm({
+            title: lesson.title || '',
+            course: lesson.course?._id || '',
+            description: lesson.description || '',
+            content: lesson.content || '',
+            videoUrl: lesson.videoUrl || '',
+            materialsUrl: lesson.materialsUrl || ''
+        });
+
+        setError('');
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    };
+
+    // Add or Update Lesson
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -114,28 +138,47 @@ function LessonsMaterials() {
         setError('');
 
         try {
-            const response = await fetch(
-                'http://localhost:5000/api/lessons',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`
-                    },
-                    body: JSON.stringify({
-                        ...form,
-                        order: lessons.length + 1
-                    })
-                }
-            );
+            const isEditing = Boolean(editingLessonId);
+
+            const url = isEditing
+                ? `http://localhost:5000/api/lessons/${editingLessonId}`
+                : 'http://localhost:5000/api/lessons';
+
+            const response = await fetch(url, {
+                method: isEditing ? 'PUT' : 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(
+                    isEditing
+                        ? {
+                            title: form.title,
+                            description: form.description,
+                            content: form.content,
+                            videoUrl: form.videoUrl,
+                            materialsUrl: form.materialsUrl
+                        }
+                        : {
+                            ...form,
+                            order: lessons.length + 1
+                        }
+                )
+            });
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || 'Failed to add lesson');
+                throw new Error(
+                    data.message || 'Failed to save lesson'
+                );
             }
 
-            alert('Lesson added successfully!');
+            alert(
+                isEditing
+                    ? 'Lesson updated successfully!'
+                    : 'Lesson added successfully!'
+            );
 
             resetForm();
             await fetchLessons();
@@ -145,6 +188,12 @@ function LessonsMaterials() {
         } finally {
             setSaving(false);
         }
+    };
+
+    // Cancel Edit
+    const handleCancelEdit = () => {
+        resetForm();
+        setError('');
     };
 
     // Delete Lesson
@@ -168,6 +217,10 @@ function LessonsMaterials() {
 
             if (!response.ok) {
                 throw new Error(data.message || 'Failed to delete lesson');
+            }
+
+            if (editingLessonId === id) {
+                resetForm();
             }
 
             alert('Lesson deleted successfully!');
@@ -234,10 +287,14 @@ function LessonsMaterials() {
                         </div>
                     )}
 
-                    {/* Add Lesson Form */}
+                    {/* Add / Edit Lesson Form */}
                     <div className="lesson-form-card">
 
-                        <h2>➕ Add New Lesson</h2>
+                        <h2>
+                            {editingLessonId
+                                ? '✏️ Edit Lesson'
+                                : '➕ Add New Lesson'}
+                        </h2>
 
                         <p className="lesson-form-subtitle">
                             Add video lectures, PDF links and course content.
@@ -270,6 +327,7 @@ function LessonsMaterials() {
                                         value={form.course}
                                         onChange={handleChange}
                                         required
+                                        disabled={Boolean(editingLessonId)}
                                     >
                                         <option value="">Choose Course</option>
 
@@ -343,8 +401,23 @@ function LessonsMaterials() {
                                 className="add-lesson-btn"
                                 disabled={saving || courses.length === 0}
                             >
-                                {saving ? 'Adding...' : '+ Add Lesson'}
+                                {saving
+                                    ? 'Saving...'
+                                    : editingLessonId
+                                        ? 'Save Changes'
+                                        : '+ Add Lesson'}
                             </button>
+
+                            {editingLessonId && (
+                                <button
+                                    type="button"
+                                    className="lesson-cancel-btn"
+                                    onClick={handleCancelEdit}
+                                    disabled={saving}
+                                >
+                                    Cancel Edit
+                                </button>
+                            )}
 
                         </form>
 
@@ -401,6 +474,14 @@ function LessonsMaterials() {
                                         <span className="lesson-type">
                                             {lesson.videoUrl ? 'Video' : 'Content'}
                                         </span>
+
+                                        <button
+                                            type="button"
+                                            className="lesson-edit-btn"
+                                            onClick={() => handleEdit(lesson)}
+                                        >
+                                            Edit
+                                        </button>
 
                                         <button
                                             type="button"

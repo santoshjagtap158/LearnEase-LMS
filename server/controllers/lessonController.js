@@ -118,7 +118,62 @@ const getStudentLessons = async (req, res) => {
     }
 };
 
+// Instructor: Update Lesson
+const updateLesson = async (req, res) => {
+    try {
+        const {
+            title,
+            description,
+            content,
+            videoUrl,
+            materialsUrl
+        } = req.body;
 
+        if (!title) {
+            return res.status(400).json({
+                success: false,
+                message: 'Lesson title is required'
+            });
+        }
+
+        const lesson = await Lesson.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                instructor: req.user.id
+            },
+            {
+                title,
+                description,
+                content,
+                videoUrl,
+                materialsUrl
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!lesson) {
+            return res.status(404).json({
+                success: false,
+                message: 'Lesson not found or access denied'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: 'Lesson updated successfully',
+            lesson
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
 // Instructor: Delete Lesson
 const deleteLesson = async (req, res) => {
     try {
@@ -152,5 +207,6 @@ module.exports = {
     createLesson,
     getInstructorLessons,
     getStudentLessons,
+    updateLesson,
     deleteLesson
 };

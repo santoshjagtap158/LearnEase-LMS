@@ -5,6 +5,7 @@ const {
     createLesson,
     getInstructorLessons,
     getStudentLessons,
+    updateLesson,
     deleteLesson
 } = require('../controllers/lessonController');
 
@@ -25,7 +26,7 @@ router.get(
     authorizeRoles('instructor'),
     getInstructorLessons
 );
-
+router.put('/:id', protect, authorizeRoles('instructor'), updateLesson);
 router.delete(
     '/:id',
     protect,

@@ -18,6 +18,7 @@
 .lessons-header h1 {
     font-size: 27px;
     margin: 0 0 8px;
+    color: #25243a;
 }
 
 .lessons-header p {
@@ -26,7 +27,7 @@
     margin: 0;
 }
 
-/* Form Card */
+/* Cards */
 
 .lesson-form-card,
 .lessons-list-card {
@@ -35,17 +36,20 @@
     border-radius: 15px;
     box-shadow: 0 3px 15px rgba(0,0,0,0.04);
     margin-bottom: 28px;
+    position: relative;
 }
 
 .lesson-form-card h2,
 .lessons-list-card h2 {
     font-size: 20px;
     margin: 0 0 8px;
+    color: #292543;
+    font-weight: 700;
 }
 
 .lesson-form-subtitle,
 .lessons-list-heading p {
-    color: #9291a2;
+    color: #66647a;
     font-size: 13px;
     margin: 0 0 25px;
 }
@@ -54,34 +58,54 @@
 
 .lesson-form-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
 
 .lesson-field {
     margin-bottom: 20px;
+    position: relative;
 }
 
 .lesson-field label {
     display: block;
     font-size: 13px;
-    font-weight: 600;
-    color: #44435a;
+    font-weight: 700;
+    color: #302e45;
     margin-bottom: 9px;
 }
 
 .lesson-field input,
 .lesson-field select,
 .lesson-field textarea {
+    display: block;
     width: 100%;
     padding: 13px 14px;
     border: 1px solid #e1e1eb;
     border-radius: 8px;
     font-size: 14px;
-    background: white;
+    background-color: #ffffff;
+    color: #25243a;
     outline: none;
     box-sizing: border-box;
     font-family: inherit;
+    pointer-events: auto;
+    cursor: text;
+}
+
+.lesson-field select {
+    cursor: pointer;
+}
+
+.lesson-field textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.lesson-field input::placeholder,
+.lesson-field textarea::placeholder {
+    color: #9999aa;
+    opacity: 1;
 }
 
 .lesson-field input:focus,
@@ -89,10 +113,6 @@
 .lesson-field textarea:focus {
     border-color: #6558e8;
     box-shadow: 0 0 0 3px rgba(101,88,232,0.10);
-}
-
-.lesson-field textarea {
-    resize: vertical;
 }
 
 /* Add Button */
@@ -111,6 +131,12 @@
 .add-lesson-btn:hover {
     background: #5043cf;
     transform: translateY(-2px);
+}
+
+.add-lesson-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
 }
 
 /* Lesson List */
@@ -174,10 +200,12 @@
 .lesson-item-info h3 {
     font-size: 14px;
     margin: 0 0 6px;
+    color: #292543;
+    font-weight: 700;
 }
 
 .lesson-item-info p {
-    color: #9291a2;
+    color: #66647a;
     font-size: 12px;
     margin: 0;
 }
@@ -189,11 +217,6 @@
     border-radius: 6px;
     font-size: 11px;
     font-weight: 600;
-}
-
-.lesson-duration {
-    color: #85849a;
-    font-size: 12px;
 }
 
 .lesson-delete-btn {
@@ -216,9 +239,23 @@
     padding: 30px;
 }
 
+/* Error */
+
+.lesson-error {
+    background: #fff0f0;
+    color: #d93636;
+    border: 1px solid #ffcaca;
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
 /* Responsive */
 
 @media (max-width: 750px) {
+
     .lessons-page {
         padding: 20px;
     }
@@ -235,9 +272,11 @@
     .lesson-item-info {
         flex-basis: 70%;
     }
+
 }
 
 @media (max-width: 500px) {
+
     .lesson-form-card,
     .lessons-list-card {
         padding: 18px;
@@ -255,38 +294,5 @@
     .lesson-delete-btn {
         margin-left: auto;
     }
-}
-/* Improved Text Visibility */
 
-.lessons-page {
-    color: #25243a;
-}
-
-.lesson-form-card h2,
-.lessons-list-card h2 {
-    color: #292543;
-    font-weight: 700;
-}
-
-.lesson-form-subtitle,
-.lessons-list-heading p {
-    color: #66647a;
-}
-
-.lesson-field label {
-    color: #302e45;
-    font-weight: 700;
-}
-
-.lesson-item-info h3 {
-    color: #292543;
-    font-weight: 700;
-}
-
-.lesson-item-info p {
-    color: #66647a;
-}
-
-.lesson-duration {
-    color: #55536a;
 }

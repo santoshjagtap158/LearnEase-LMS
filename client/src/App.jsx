@@ -15,53 +15,120 @@ import ManageStudents from './pages/admin/ManageStudents';
 import ManageInstructors from './pages/admin/ManageInstructors';
 import ManageCourses from './pages/admin/ManageCourses';
 import BrowseCourses from './pages/student/BrowseCourses';
-import StudentMyCourses from './pages/student/MyCourses';
+import StudentMyCourses from './pages/Student/MyCourses';
 import StudentAssignments from './pages/student/Assignments';
 import StudentQuizzes from './pages/student/Quizzes';
 import MyProgress from './pages/student/MyProgress';
 import Profile from './pages/student/Profile';
 import InstructorProfile from './pages/instructor/InstructorProfile';
+import StudentLessons from './pages/student/StudentLessons';
 function App() {
   return (
     <BrowserRouter>
       <Routes>
 
-        <Route path="/" element={<Login />} />
+    {/* Authentication */}
+    <Route path="/" element={<Login />} />
+    <Route path="/register" element={<Register />} />
 
-        <Route path="/register" element={<Register />} />
 
-        <Route path="/student" element={<StudentDashboard />} />
+    {/* Student Routes */}
+    <Route path="/student" element={<StudentDashboard />} />
 
-        <Route path="/instructor" element={<InstructorDashboard />} />
+    <Route
+        path="/student/browse-courses"
+        element={<BrowseCourses />}
+    />
 
-       <Route path="/instructor/create-course" element={<CreateCourse />} />
+    <Route
+        path="/student/my-courses"
+        element={<StudentMyCourses />}
+    />
 
-       <Route path="/instructor/my-courses" element={<MyCourses />} />
+    <Route
+        path="/student/lessons/:courseId"
+        element={<StudentLessons />}
+    />
 
-       <Route path="/instructor/lessons" element={<LessonsMaterials />} />
+    <Route
+        path="/student/assignments"
+        element={<StudentAssignments />}
+    />
 
-      <Route path="/instructor/assignments" element={<Assignments />} />
-    
-      <Route path="/instructor/quizzes" element={<Quizzes />} />
+    <Route
+        path="/student/quizzes"
+        element={<StudentQuizzes />}
+    />
 
-      <Route path="/instructor/students" element={<EnrolledStudents />} />
-          
-      <Route path="/admin" element={<AdminDashboard />} />
+    <Route
+        path="/student/progress"
+        element={<MyProgress />}
+    />
 
-      <Route path="/admin/students" element={<ManageStudents />} />
+    <Route
+        path="/student/profile"
+        element={<Profile />}
+    />
 
-      <Route path="/admin/instructors" element={<ManageInstructors />} />
 
-      <Route path="/admin/courses" element={<ManageCourses />} />
+    {/* Instructor Routes */}
+    <Route path="/instructor" element={<InstructorDashboard />} />
 
-<Route path="/student/browse-courses" element={<BrowseCourses />} />
-<Route path="/student/my-courses" element={<StudentMyCourses />} />
-<Route path="/student/assignments" element={<StudentAssignments />} />
-<Route path="/student/quizzes" element={<StudentQuizzes />} />
-<Route path="/student/progress" element={<MyProgress />} />
-<Route path="/student/profile" element={<Profile />} />
-          <Route path="/instructor/profile" element={<InstructorProfile />} />
-            </Routes>
+    <Route
+        path="/instructor/create-course"
+        element={<CreateCourse />}
+    />
+
+    <Route
+        path="/instructor/my-courses"
+        element={<MyCourses />}
+    />
+
+    <Route
+        path="/instructor/lessons"
+        element={<LessonsMaterials />}
+    />
+
+    <Route
+        path="/instructor/assignments"
+        element={<Assignments />}
+    />
+
+    <Route
+        path="/instructor/quizzes"
+        element={<Quizzes />}
+    />
+
+    <Route
+        path="/instructor/students"
+        element={<EnrolledStudents />}
+    />
+
+    <Route
+        path="/instructor/profile"
+        element={<InstructorProfile />}
+    />
+
+
+    {/* Admin Routes */}
+    <Route path="/admin" element={<AdminDashboard />} />
+
+    <Route
+        path="/admin/students"
+        element={<ManageStudents />}
+    />
+
+    <Route
+        path="/admin/instructors"
+        element={<ManageInstructors />}
+    />
+
+    <Route
+        path="/admin/courses"
+        element={<ManageCourses />}
+    />
+
+</Routes>
     </BrowserRouter>
   );
 }

@@ -1,0 +1,170 @@
+.student-lessons-welcome {
+    margin: 25px 0;
+}
+
+.student-lessons-welcome h1 {
+    color: #29234d;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.student-lessons-welcome p {
+    color: #77738b;
+}
+
+.student-back-link {
+    color: #7654c8;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.student-back-link:hover {
+    color: #6240b2;
+}
+
+.student-lessons-section {
+    margin-top: 25px;
+}
+
+.student-lessons-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.student-lessons-heading h2 {
+    color: #29234d;
+}
+
+.student-lessons-heading span {
+    background: #f0ebff;
+    color: #7654c8;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.student-lessons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.student-lesson-card {
+    display: flex;
+    gap: 18px;
+    background: white;
+    padding: 22px;
+    border: 1px solid #eeeaf6;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(40, 30, 80, 0.05);
+}
+
+.student-lesson-number {
+    min-width: 42px;
+    height: 42px;
+    background: #f0ebff;
+    color: #7654c8;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.student-lesson-details {
+    flex: 1;
+}
+
+.student-lesson-details h3 {
+    color: #30294e;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.student-lesson-description {
+    color: #77738b;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.student-lesson-content {
+    background: #faf9ff;
+    padding: 15px;
+    border-radius: 9px;
+    margin: 15px 0;
+}
+
+.student-lesson-content h4 {
+    color: #7654c8;
+    margin-bottom: 8px;
+}
+
+.student-lesson-content p {
+    color: #55516b;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.student-lesson-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.student-lesson-links a {
+    display: inline-block;
+    background: #7654c8;
+    color: white;
+    text-decoration: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.student-lesson-links a:hover {
+    background: #6240b2;
+}
+
+.student-no-lessons {
+    background: white;
+    padding: 35px;
+    text-align: center;
+    border: 1px solid #eeeaf6;
+    border-radius: 12px;
+    color: #77738b;
+}
+
+.student-no-lessons h3 {
+    color: #30294e;
+    margin-bottom: 10px;
+}
+
+.student-lesson-error {
+    color: #c0392b;
+}
+
+@media (max-width: 650px) {
+    .student-lesson-card {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .student-lessons-heading {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .student-lesson-links {
+        flex-direction: column;
+    }
+
+    .student-lesson-links a {
+        text-align: center;
+    }
+}

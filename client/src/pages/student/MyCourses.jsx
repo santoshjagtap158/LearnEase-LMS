@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import '../../App.css';
 import './MyCourses.css';
-
+import { useNavigate } from 'react-router-dom';
 function MyCourses() {
-
+    const navigate = useNavigate();
     const [showProfile, setShowProfile] = useState(false);
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -233,13 +233,11 @@ function MyCourses() {
                                     </div>
 
                                     <button
-                                        className="my-continue-button"
-                                        onClick={() => alert(
-                                            'Course lessons will be connected later.'
-                                        )}
-                                    >
-                                        Continue Learning
-                                    </button>
+    className="my-continue-button"
+    onClick={() => navigate(`/student/lessons/${course._id}`)}
+>
+    Continue Learning
+</button>
 
                                 </div>
 

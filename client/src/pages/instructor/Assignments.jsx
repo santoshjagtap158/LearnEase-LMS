@@ -1,42 +1,67 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import '../../App.css';
 import './Assignments.css';
 import './InstructorDashboard.css';
 
+const API_URL = 'http://localhost:5000/api';
+
 function Assignments() {
+    const token = localStorage.getItem('token');
 
-    const [assignments, setAssignments] = useState([
-        {
-            id: 1,
-            title: 'HTML Portfolio Website',
-            course: 'Web Development',
-            dueDate: '2026-12-05',
-            status: 'Active'
-        },
-        {
-            id: 2,
-            title: 'Python Basic Programs',
-            course: 'Python Programming',
-            dueDate: '2026-12-10',
-            status: 'Active'
-        },
-        {
-            id: 3,
-            title: 'Database Design',
-            course: 'Database Management',
-            dueDate: '2026-12-15',
-            status: 'Active'
-        }
-    ]);
-
+    const [expandedAssignment, setExpandedAssignment] = useState(null);
+    const [assignments, setAssignments] = useState([]);
+    const [courses, setCourses] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [form, setForm] = useState({
         title: '',
         course: '',
         description: '',
         dueDate: ''
     });
+
+    // FETCH INSTRUCTOR COURSES AND ASSIGNMENTS
+    const fetchData = async () => {
+        try {
+            const [courseResponse, assignmentResponse] = await Promise.all([
+                fetch(`${API_URL}/courses/my-courses`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }),
+                fetch(`${API_URL}/assignments/instructor`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                })
+            ]);
+
+            const courseData = await courseResponse.json();
+            const assignmentData = await assignmentResponse.json();
+
+            if (!courseResponse.ok || !courseData.success) {
+                throw new Error(courseData.message || 'Failed to load courses');
+            }
+
+            if (!assignmentResponse.ok || !assignmentData.success) {
+                throw new Error(assignmentData.message || 'Failed to load assignments');
+            }
+
+            setCourses(courseData.courses || []);
+            setAssignments(assignmentData.assignments || []);
+
+        } catch (error) {
+            console.error('Assignment Page Error:', error);
+            alert(error.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
 
     const handleChange = (e) => {
         setForm({
@@ -45,34 +70,74 @@ function Assignments() {
         });
     };
 
-    const handleSubmit = (e) => {
+    // CREATE ASSIGNMENT
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        const newAssignment = {
-            id: Date.now(),
-            title: form.title,
-            course: form.course,
-            dueDate: form.dueDate,
-            status: 'Active'
-        };
+        try {
+            const response = await fetch(`${API_URL}/assignments`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    title: form.title,
+                    courseId: form.course,
+                    description: form.description,
+                    dueDate: form.dueDate
+                })
+            });
 
-        setAssignments([...assignments, newAssignment]);
+            const data = await response.json();
 
-        setForm({
-            title: '',
-            course: '',
-            description: '',
-            dueDate: ''
-        });
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Failed to create assignment');
+            }
 
-        alert('Assignment created successfully! (Demo)');
+            alert('Assignment created successfully!');
+
+            setForm({
+                title: '',
+                course: '',
+                description: '',
+                dueDate: ''
+            });
+
+            await fetchData();
+
+        } catch (error) {
+            console.error('Create Assignment Error:', error);
+            alert(error.message);
+        }
     };
 
-    const handleDelete = (id) => {
-        if (window.confirm('Delete this assignment?')) {
-            setAssignments(
-                assignments.filter(item => item.id !== id)
-            );
+    // DELETE ASSIGNMENT
+    const handleDelete = async (id) => {
+        if (!window.confirm('Delete this assignment?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/assignments/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Failed to delete assignment');
+            }
+
+            alert('Assignment deleted successfully!');
+            await fetchData();
+
+        } catch (error) {
+            console.error('Delete Assignment Error:', error);
+            alert(error.message);
         }
     };
 
@@ -81,7 +146,6 @@ function Assignments() {
 
             {/* SIDEBAR */}
             <aside className="instructor-sidebar">
-
                 <h2>LearnEase</h2>
 
                 <nav>
@@ -93,8 +157,7 @@ function Assignments() {
                     <Link to="/instructor/quizzes">📊 Quizzes</Link>
                     <Link to="/instructor/students">👨‍🎓 Enrolled Students</Link>
                 </nav>
-
-                            </aside>
+            </aside>
 
             {/* MAIN CONTENT */}
             <main className="instructor-main">
@@ -135,9 +198,12 @@ function Assignments() {
                                         required
                                     >
                                         <option value="">Choose Course</option>
-                                        <option value="Web Development">Web Development</option>
-                                        <option value="Python Programming">Python Programming</option>
-                                        <option value="Database Management">Database Management</option>
+
+                                        {courses.map((course) => (
+                                            <option key={course._id} value={course._id}>
+                                                {course.title}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
 
@@ -146,6 +212,7 @@ function Assignments() {
                                     <input
                                         type="date"
                                         name="dueDate"
+                                        min={new Date().toISOString().split('T')[0]}
                                         value={form.dueDate}
                                         onChange={handleChange}
                                         required
@@ -166,9 +233,19 @@ function Assignments() {
                                 />
                             </div>
 
-                            <button type="submit" className="create-assignment-btn">
+                            <button
+                                type="submit"
+                                className="create-assignment-btn"
+                                disabled={courses.length === 0}
+                            >
                                 + Create Assignment
                             </button>
+
+                            {courses.length === 0 && !loading && (
+                                <p className="no-assignments">
+                                    Please create a course first.
+                                </p>
+                            )}
 
                         </form>
                     </div>
@@ -199,32 +276,107 @@ function Assignments() {
 
                                 <tbody>
                                     {assignments.map((item) => (
-                                        <tr key={item.id}>
+                                        <tr key={item._id}>
                                             <td>{item.title}</td>
-                                            <td>{item.course}</td>
-                                            <td>{item.dueDate}</td>
+                                            <td>{item.course?.title || 'Course unavailable'}</td>
+                                            <td>
+                                                {new Date(item.dueDate).toLocaleDateString('en-IN')}
+                                            </td>
                                             <td>
                                                 <span className="assignment-status">
-                                                    {item.status}
+                                                    Active
                                                 </span>
                                             </td>
-                                            <td>
-                                                <button
-                                                    className="assignment-delete-btn"
-                                                    onClick={() => handleDelete(item.id)}
-                                                >
-                                                    Delete
-                                                </button>
-                                            </td>
+                                           <td>
+    <button
+        type="button"
+        className="assignment-submit-btn"
+        onClick={() =>
+            setExpandedAssignment(
+                expandedAssignment === item._id ? null : item._id
+            )
+        }
+    >
+        {expandedAssignment === item._id
+            ? 'Hide Answers'
+            : `View Answers (${item.submissions?.length || 0})`}
+    </button>
+
+    {expandedAssignment === item._id && (
+        <div style={{
+            marginTop: '12px',
+            minWidth: '220px',
+            padding: '12px',
+            background: '#f5f2ff',
+            borderRadius: '8px'
+        }}>
+            <h4>Student Submissions</h4>
+
+            {item.submissions?.length > 0 ? (
+                item.submissions.map((submission, index) => (
+                    <div
+                        key={index}
+                        style={{
+                            marginTop: '12px',
+                            padding: '10px',
+                            background: '#fff',
+                            borderRadius: '6px'
+                        }}
+                    >
+                        <strong>
+                            {submission.student?.name || 'Student'}
+                        </strong>
+
+                        <p>{submission.student?.email || ''}</p>
+
+                        <p style={{
+                            whiteSpace: 'pre-wrap',
+                            overflowWrap: 'anywhere'
+                        }}>
+                            <strong>Answer:</strong>{' '}
+                            {submission.answer || 'No answer available'}
+                        </p>
+
+                        <small>
+                            Submitted: {
+                                submission.submittedAt
+                                    ? new Date(submission.submittedAt).toLocaleString('en-IN')
+                                    : 'Not available'
+                            }
+                        </small>
+                    </div>
+                ))
+            ) : (
+                <p>No submissions yet.</p>
+            )}
+        </div>
+    )}
+
+    <br />
+
+    <button
+        className="assignment-delete-btn"
+        onClick={() => handleDelete(item._id)}
+        style={{ marginTop: '8px' }}
+    >
+        Delete
+    </button>
+</td>
                                         </tr>
                                     ))}
                                 </tbody>
 
                             </table>
 
-                            {assignments.length === 0 && (
+                            {!loading && assignments.length === 0 && (
                                 <p className="no-assignments">
                                     No assignments created yet.
+                                </p>
+                            )}
+
+                            {loading && (
+                                <p className="no-assignments">
+                                    Loading assignments...
                                 </p>
                             )}
 
@@ -234,7 +386,6 @@ function Assignments() {
                 </div>
 
             </main>
-
         </div>
     );
 }

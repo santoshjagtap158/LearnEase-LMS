@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './InstructorDashboard.css';
@@ -12,7 +11,9 @@ function InstructorDashboard() {
     // DASHBOARD STATISTICS
     const [dashboardStats, setDashboardStats] = useState({
         totalCourses: 0,
-        totalStudents: 0
+        totalStudents: 0,
+        totalAssignments: 0,
+        totalQuizzes: 0
     });
 
     // FETCH INSTRUCTOR COURSES
@@ -94,13 +95,13 @@ function InstructorDashboard() {
         {
             icon: '📝',
             title: 'Assignments',
-            value: '15',
+            value: dashboardStats.totalAssignments,
             color: 'orange'
         },
         {
             icon: '📊',
-            title: 'Active Quizzes',
-            value: '06',
+            title: 'Total Quizzes',
+            value: dashboardStats.totalQuizzes,
             color: 'green'
         }
     ];

@@ -1,6 +1,7 @@
 const Lesson = require('../models/Lesson');
 const Course = require('../models/Course');
 const Enrollment = require('../models/Enrollment');
+const LessonProgress = require('../models/LessonProgress');
 
 // Instructor: Create Lesson
 const createLesson = async (req, res) => {
@@ -83,7 +84,7 @@ const getInstructorLessons = async (req, res) => {
 };
 
 
-// Student: Get Lessons of Enrolled Course
+// Student: Get Lessons with Progress
 const getStudentLessons = async (req, res) => {
     try {
         const { courseId } = req.params;
@@ -105,9 +106,26 @@ const getStudentLessons = async (req, res) => {
             course: courseId
         }).sort({ order: 1, createdAt: 1 });
 
+        const progressRecords = await LessonProgress.find({
+            student: req.user.id,
+            course: courseId
+        });
+
+        const progressMap = new Map(
+            progressRecords.map(item => [
+                item.lesson.toString(),
+                item.completed
+            ])
+        );
+
+        const lessonsWithProgress = lessons.map(lesson => ({
+            ...lesson.toObject(),
+            completed: progressMap.get(lesson._id.toString()) || false
+        }));
+
         res.status(200).json({
             success: true,
-            lessons
+            lessons: lessonsWithProgress
         });
 
     } catch (error) {
@@ -117,6 +135,68 @@ const getStudentLessons = async (req, res) => {
         });
     }
 };
+
+
+// Student: Mark Lesson Complete
+const markLessonComplete = async (req, res) => {
+    try {
+        const { lessonId } = req.params;
+
+        const lesson = await Lesson.findById(lessonId);
+
+        if (!lesson) {
+            return res.status(404).json({
+                success: false,
+                message: 'Lesson not found'
+            });
+        }
+
+        const enrollment = await Enrollment.findOne({
+            student: req.user.id,
+            course: lesson.course,
+            status: 'Active'
+        });
+
+        if (!enrollment) {
+            return res.status(403).json({
+                success: false,
+                message: 'You are not enrolled in this course'
+            });
+        }
+
+        const progress = await LessonProgress.findOneAndUpdate(
+            {
+                student: req.user.id,
+                lesson: lessonId
+            },
+            {
+                $set: {
+                    course: lesson.course,
+                    completed: true,
+                    completedAt: new Date()
+                }
+            },
+            {
+                new: true,
+                upsert: true,
+                runValidators: true
+            }
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Lesson marked as completed',
+            progress
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
 
 // Instructor: Update Lesson
 const updateLesson = async (req, res) => {
@@ -174,6 +254,8 @@ const updateLesson = async (req, res) => {
         });
     }
 };
+
+
 // Instructor: Delete Lesson
 const deleteLesson = async (req, res) => {
     try {
@@ -188,6 +270,10 @@ const deleteLesson = async (req, res) => {
                 message: 'Lesson not found or access denied'
             });
         }
+
+        await LessonProgress.deleteMany({
+            lesson: lesson._id
+        });
 
         res.status(200).json({
             success: true,
@@ -207,6 +293,7 @@ module.exports = {
     createLesson,
     getInstructorLessons,
     getStudentLessons,
+    markLessonComplete,
     updateLesson,
     deleteLesson
 };

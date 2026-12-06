@@ -5,7 +5,9 @@ const {
     createCourse,
     getInstructorCourses,
     getAllCourses,
-    getInstructorStats
+    getInstructorStats,
+    updateCourse,
+    deleteCourse
 } = require('../controllers/courseController');
 
 const { protect } = require('../middleware/authMiddleware');
@@ -36,6 +38,22 @@ router.get(
     protect,
     authorizeRoles('instructor'),
     getInstructorCourses
+);
+
+// INSTRUCTOR: UPDATE OWN COURSE
+router.put(
+    '/:id',
+    protect,
+    authorizeRoles('instructor'),
+    updateCourse
+);
+
+// INSTRUCTOR: DELETE OWN COURSE
+router.delete(
+    '/:id',
+    protect,
+    authorizeRoles('instructor'),
+    deleteCourse
 );
 
 module.exports = router;

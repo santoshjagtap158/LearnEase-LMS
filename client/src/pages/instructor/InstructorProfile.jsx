@@ -39,42 +39,60 @@ function InstructorProfile() {
 
                 <section className="profile-container">
 
-                    <div className="profile-header">
+                    <div className="profile-overview">
+
                         <div className="profile-avatar">
                             {instructor.name.charAt(0).toUpperCase()}
                         </div>
 
                         <h2>{instructor.name}</h2>
-                        <p>{instructor.role}</p>
+
+                        <span className="profile-role">
+                            {instructor.role}
+                        </span>
+
+                        <p className="profile-email">
+                            {instructor.email}
+                        </p>
+
                     </div>
 
-                    <div className="profile-details">
-                        <h3>Personal Information</h3>
+                    <div className="profile-information">
 
-                        <div className="profile-info">
-                            <span>Full Name</span>
-                            <strong>{instructor.name}</strong>
+                        <div className="profile-section-heading">
+                            <h3>Personal Information</h3>
+                            <p>Your instructor account details</p>
                         </div>
 
-                        <div className="profile-info">
-                            <span>Email Address</span>
-                            <strong>{instructor.email}</strong>
+                        <div className="profile-grid">
+
+                            <div className="profile-info">
+                                <span>Full Name</span>
+                                <strong>{instructor.name}</strong>
+                            </div>
+
+                            <div className="profile-info">
+                                <span>Email Address</span>
+                                <strong>{instructor.email}</strong>
+                            </div>
+
+                            <div className="profile-info">
+                                <span>Account Role</span>
+                                <strong>{instructor.role}</strong>
+                            </div>
+
+                            <div className="profile-info">
+                                <span>Specialization</span>
+                                <strong>{instructor.course}</strong>
+                            </div>
+
+                            <div className="profile-info">
+                                <span>Joined On</span>
+                                <strong>{instructor.joined}</strong>
+                            </div>
+
                         </div>
 
-                        <div className="profile-info">
-                            <span>Role</span>
-                            <strong>{instructor.role}</strong>
-                        </div>
-
-                        <div className="profile-info">
-                            <span>Course</span>
-                            <strong>{instructor.course}</strong>
-                        </div>
-
-                        <div className="profile-info">
-                            <span>Joined On</span>
-                            <strong>{instructor.joined}</strong>
-                        </div>
                     </div>
 
                 </section>

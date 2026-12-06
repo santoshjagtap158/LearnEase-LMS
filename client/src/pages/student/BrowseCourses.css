@@ -179,3 +179,18 @@
         flex-direction: column;
     }
 }
+.enrolled-label {
+    width: 100%;
+    padding: 12px;
+    text-align: center;
+    color: #16a34a;
+    background: #dcfce7;
+    border-radius: 8px;
+    font-weight: 600;
+}
+.enroll-button:disabled {
+    background: #d8d3e5;
+    color: #51476b;
+    cursor: not-allowed;
+    opacity: 1;
+}

@@ -4,14 +4,24 @@ import './MyCourses.css';
 import './InstructorDashboard.css';
 
 function MyCourses() {
-
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
+    const [editingCourse, setEditingCourse] = useState(null);
+    const [saving, setSaving] = useState(false);
+    const [formError, setFormError] = useState('');
+
+    const [formData, setFormData] = useState({
+        title: '',
+        category: '',
+        description: '',
+        level: 'Beginner',
+        duration: ''
+    });
+
     // FETCH INSTRUCTOR COURSES
     useEffect(() => {
-
         const fetchCourses = async () => {
             try {
                 const token = localStorage.getItem('token');
@@ -36,28 +46,129 @@ function MyCourses() {
 
                 setCourses(data.courses || []);
 
-            } catch (error) {
-                setError(error.message);
+            } catch (err) {
+                setError(err.message);
             } finally {
                 setLoading(false);
             }
         };
 
         fetchCourses();
-
     }, []);
 
-    // DELETE COURSE (TEMPORARY LOCAL DELETE)
-    const handleDelete = (id) => {
+    // OPEN EDIT FORM
+    const handleEdit = (course) => {
+        setEditingCourse(course);
 
+        setFormData({
+            title: course.title || '',
+            category: course.category || '',
+            description: course.description || '',
+            level: course.level || 'Beginner',
+            duration: course.duration || ''
+        });
+
+        setFormError('');
+    };
+
+    // HANDLE FORM INPUT
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
+
+    // UPDATE COURSE
+    const handleUpdate = async (e) => {
+        e.preventDefault();
+
+        if (!editingCourse) return;
+
+        setSaving(true);
+        setFormError('');
+
+        try {
+            const token = localStorage.getItem('token');
+
+            const response = await fetch(
+                `http://localhost:5000/api/courses/${editingCourse._id}`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Course update failed'
+                );
+            }
+
+            const updatedCourse = data.course || data;
+
+            setCourses(prevCourses =>
+                prevCourses.map(course =>
+                    course._id === editingCourse._id
+                        ? updatedCourse
+                        : course
+                )
+            );
+
+            setEditingCourse(null);
+
+            alert('Course updated successfully!');
+
+        } catch (err) {
+            setFormError(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // DELETE COURSE
+    const handleDelete = async (id) => {
         const confirmDelete = window.confirm(
             'Are you sure you want to delete this course?'
         );
 
-        if (confirmDelete) {
-            setCourses(
-                courses.filter(course => course._id !== id)
+        if (!confirmDelete) return;
+
+        try {
+            const token = localStorage.getItem('token');
+
+            const response = await fetch(
+                `http://localhost:5000/api/courses/${id}`,
+                {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
             );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Course deletion failed'
+                );
+            }
+
+            setCourses(prevCourses =>
+                prevCourses.filter(course => course._id !== id)
+            );
+
+            alert('Course deleted successfully!');
+
+        } catch (err) {
+            alert(err.message);
         }
     };
 
@@ -147,6 +258,7 @@ function MyCourses() {
 
                         <div className="summary-card">
                             <span>📚</span>
+
                             <div>
                                 <p>Total Courses</p>
                                 <h2>{courses.length}</h2>
@@ -155,6 +267,7 @@ function MyCourses() {
 
                         <div className="summary-card">
                             <span>👨‍🎓</span>
+
                             <div>
                                 <p>Total Students</p>
                                 <h2>0</h2>
@@ -163,6 +276,7 @@ function MyCourses() {
 
                         <div className="summary-card">
                             <span>✅</span>
+
                             <div>
                                 <p>Published Courses</p>
                                 <h2>{courses.length}</h2>
@@ -235,14 +349,16 @@ function MyCourses() {
                                         </div>
 
                                         <div className="course-level">
-                                            Level: <strong>{course.level}</strong>
+                                            Level:{' '}
+                                            <strong>{course.level}</strong>
                                         </div>
 
+                                        {/* ACTION BUTTONS */}
                                         <div className="my-course-actions">
 
                                             <button
                                                 className="edit-course-btn"
-                                                disabled
+                                                onClick={() => handleEdit(course)}
                                             >
                                                 Edit
                                             </button>
@@ -268,6 +384,7 @@ function MyCourses() {
                         {!loading && !error && courses.length === 0 && (
 
                             <div className="empty-courses">
+
                                 <h3>No Courses Available</h3>
 
                                 <p>
@@ -280,6 +397,7 @@ function MyCourses() {
                                 >
                                     + Create Course
                                 </Link>
+
                             </div>
 
                         )}
@@ -289,6 +407,134 @@ function MyCourses() {
                 </div>
 
             </main>
+
+            {/* EDIT COURSE MODAL */}
+            {editingCourse && (
+
+                <div className="edit-modal-overlay">
+
+                    <div className="edit-modal-box">
+
+                        <div className="edit-modal-header">
+
+                            <div>
+                                <h2>Edit Course</h2>
+                                <p>
+                                    Update your course information.
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="edit-modal-close"
+                                onClick={() => setEditingCourse(null)}
+                                disabled={saving}
+                            >
+                                ×
+                            </button>
+
+                        </div>
+
+                        <form
+                            className="edit-modal-form"
+                            onSubmit={handleUpdate}
+                        >
+
+                            <label>Course Title</label>
+
+                            <input
+                                type="text"
+                                name="title"
+                                value={formData.title}
+                                onChange={handleChange}
+                                required
+                            />
+
+                            <label>Category</label>
+
+                            <input
+                                type="text"
+                                name="category"
+                                value={formData.category}
+                                onChange={handleChange}
+                                required
+                            />
+
+                            <label>Description</label>
+
+                            <textarea
+                                name="description"
+                                value={formData.description}
+                                onChange={handleChange}
+                                required
+                            />
+
+                            <label>Level</label>
+
+                            <select
+                                name="level"
+                                value={formData.level}
+                                onChange={handleChange}
+                            >
+                                <option value="Beginner">
+                                    Beginner
+                                </option>
+
+                                <option value="Intermediate">
+                                    Intermediate
+                                </option>
+
+                                <option value="Advanced">
+                                    Advanced
+                                </option>
+                            </select>
+
+                            <label>Duration</label>
+
+                            <input
+                                type="text"
+                                name="duration"
+                                value={formData.duration}
+                                onChange={handleChange}
+                                required
+                            />
+
+                            {formError && (
+                                <p className="edit-modal-error">
+                                    {formError}
+                                </p>
+                            )}
+
+                            <div className="edit-modal-actions">
+
+                                <button
+                                    type="button"
+                                    className="edit-cancel-btn"
+                                    onClick={() => setEditingCourse(null)}
+                                    disabled={saving}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="edit-save-btn"
+                                    disabled={saving}
+                                >
+                                    {saving
+                                        ? 'Saving...'
+                                        : 'Save Changes'}
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            )}
 
         </div>
     );

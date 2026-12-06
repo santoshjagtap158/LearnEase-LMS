@@ -1,20 +1,17 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import '../../App.css';
 import './MyCourses.css';
-import { useNavigate } from 'react-router-dom';
+
 function MyCourses() {
-    const navigate = useNavigate();
     const [showProfile, setShowProfile] = useState(false);
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
-    // FETCH STUDENT ENROLLED COURSES
     useEffect(() => {
-
         const fetchMyCourses = async () => {
-
             try {
                 const token = localStorage.getItem('token');
 
@@ -27,7 +24,7 @@ function MyCourses() {
                     {
                         method: 'GET',
                         headers: {
-                            'Authorization': `Bearer ${token}`
+                            Authorization: `Bearer ${token}`
                         }
                     }
                 );
@@ -35,9 +32,7 @@ function MyCourses() {
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(
-                        data.message || 'Failed to fetch courses'
-                    );
+                    throw new Error(data.message || 'Failed to fetch courses');
                 }
 
                 const enrolledCourses = (data.enrollments || [])
@@ -52,54 +47,44 @@ function MyCourses() {
             } catch (err) {
                 console.error('My Courses Error:', err);
                 setError(err.message);
-
             } finally {
                 setLoading(false);
             }
         };
 
         fetchMyCourses();
-
     }, []);
-
-    // COURSE SUMMARY
-    const totalEnrolled = courses.length;
-
-    const completedCourses = courses.filter(
-        course => course.enrollmentStatus === 'Completed'
-    ).length;
-
-    const inProgressCourses = totalEnrolled - completedCourses;
 
     return (
         <div className="dashboard">
 
+            {/* Sidebar */}
             <aside className="sidebar">
-
                 <h2 className="logo">LearnEase</h2>
+
                 <p className="menu-title">MENU</p>
 
                 <nav>
-                    <a href="/student">Dashboard</a>
-                    <a href="/student/browse-courses">Browse Courses</a>
-                    <a className="active" href="/student/my-courses">
+                    <Link to="/student">Dashboard</Link>
+                    <Link to="/student/browse-courses">Browse Courses</Link>
+                    <Link className="active" to="/student/my-courses">
                         My Courses
-                    </a>
-                    <a href="/student/assignments">Assignments</a>
-                    <a href="/student/quizzes">Quizzes</a>
-                    <a href="/student/progress">My Progress</a>
+                    </Link>
+                    <Link to="/student/assignments">Assignments</Link>
+                    <Link to="/student/quizzes">Quizzes</Link>
+                    <Link to="/student/progress">My Progress</Link>
                 </nav>
 
                 <div className="sidebar-bottom">
                     <Link to="/">Logout</Link>
                 </div>
-
             </aside>
 
+            {/* Main Content */}
             <main className="main-content">
 
+                {/* Navbar */}
                 <header className="navbar">
-
                     <h3>My Courses</h3>
 
                     <div className="student-profile-menu">
@@ -114,53 +99,32 @@ function MyCourses() {
 
                         {showProfile && (
                             <div className="profile-dropdown">
-
                                 <p className="profile-name">Student</p>
-
-                                <Link to="/student/profile">
-                                    My Profile
-                                </Link>
-
-                                <Link to="/">
-                                    Logout
-                                </Link>
-
+                                <Link to="/student/profile">My Profile</Link>
+                                <Link to="/">Logout</Link>
                             </div>
                         )}
 
                     </div>
-
                 </header>
 
+                {/* Welcome Section */}
                 <section className="my-courses-welcome">
-
                     <h1>My Learning 📚</h1>
-
                     <p>
-                        Track your enrolled courses and continue learning.
+                        View your enrolled courses and continue learning.
                     </p>
-
                 </section>
 
+                {/* Summary Card */}
                 <section className="my-courses-summary">
-
                     <div className="my-summary-card">
                         <h3>Total Enrolled</h3>
-                        <h2>{totalEnrolled}</h2>
+                        <h2>{courses.length}</h2>
                     </div>
-
-                    <div className="my-summary-card">
-                        <h3>In Progress</h3>
-                        <h2>{inProgressCourses}</h2>
-                    </div>
-
-                    <div className="my-summary-card">
-                        <h3>Completed</h3>
-                        <h2>{completedCourses}</h2>
-                    </div>
-
                 </section>
 
+                {/* Enrolled Courses */}
                 <section className="my-courses-section">
 
                     <h2>Enrolled Courses</h2>
@@ -181,25 +145,16 @@ function MyCourses() {
 
                         ) : courses.length > 0 ? (
 
-                            courses.map((course) => (
+                            courses.map(course => (
 
-                                <div
-                                    className="my-course-card"
-                                    key={course._id}
-                                >
+                                <div className="my-course-card" key={course._id}>
 
                                     <div className="my-course-icon">
                                         📚
                                     </div>
 
-                                    <span className={
-                                        course.enrollmentStatus === 'Completed'
-                                            ? 'my-status completed'
-                                            : 'my-status progress'
-                                    }>
-                                        {course.enrollmentStatus === 'Completed'
-                                            ? 'Completed'
-                                            : 'In Progress'}
+                                    <span className="my-status progress">
+                                        Enrolled
                                     </span>
 
                                     <h3>{course.title}</h3>
@@ -223,21 +178,12 @@ function MyCourses() {
                                         <strong>{course.level}</strong>
                                     </div>
 
-                                    <div className="my-progress-heading">
-                                        <span>Course Progress</span>
-                                        <strong>0%</strong>
-                                    </div>
-
-                                    <div className="my-progress-bar">
-                                        <div style={{ width: '0%' }}></div>
-                                    </div>
-
-                                    <button
-    className="my-continue-button"
-    onClick={() => navigate(`/student/lessons/${course._id}`)}
->
-    Continue Learning
-</button>
+                                    <Link
+                                        to={`/student/lessons/${course._id}`}
+                                        className="continue-learning-btn"
+                                    >
+                                        Continue Learning →
+                                    </Link>
 
                                 </div>
 
@@ -246,18 +192,15 @@ function MyCourses() {
                         ) : (
 
                             <div className="no-courses">
-
                                 <h3>No enrolled courses yet 📚</h3>
 
                                 <p>
-                                    Browse available courses and enroll
-                                    to start learning.
+                                    Browse available courses and enroll to start learning.
                                 </p>
 
                                 <Link to="/student/browse-courses">
                                     Browse Courses
                                 </Link>
-
                             </div>
 
                         )}
@@ -267,7 +210,6 @@ function MyCourses() {
                 </section>
 
             </main>
-
         </div>
     );
 }
